@@ -1,4 +1,6 @@
-use crate::brand::{read, Brand, Engine, Kind, Sessions};
+use crate::brand::{read, Brand, Can, Engine, Kind, Means, Sessions, Way};
+
+static MESSAGES: Way = Way::new(Means::Queue, &[Can::TurnEnd, Can::Idle]);
 
 pub static BRAND: Brand = Brand {
     id: "cc-haha",
@@ -8,7 +10,7 @@ pub static BRAND: Brand = Brand {
         id: "cc-haha",
         name: "Claude haha",
         found: &super::DISCOVERY,
-        ways: &[&read::FILES],
+        ways: &[&read::FILES, &MESSAGES],
         fittings: &[],
     }],
     sessions: Sessions::Apart,

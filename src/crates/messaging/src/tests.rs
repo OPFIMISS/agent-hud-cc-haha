@@ -988,6 +988,33 @@ fn an_unknown_caller_sends_nothing() {
 }
 
 #[test]
+fn cc_haha_has_its_own_sender_identity_and_can_message_codex() {
+    let mut world = World::on();
+    world.snapshot["sessions"][0]["source"] = json!("cc-haha");
+    agent_hud_platform::delivery::cc_haha::register(CLAUDE, "http://127.0.0.1:7140");
+    let list = world.call(Some(("cc-haha", CLAUDE)), "list_sessions", json!({}));
+    let own = list["sessions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["id"] == CLAUDE)
+        .unwrap();
+    assert_eq!(own["client"], "cc-haha");
+    assert_eq!(own["self"], true);
+    assert_eq!(own["reachable"], true);
+    let answer = world.send(
+        ("cc-haha", CLAUDE),
+        CODEX,
+        "Review this without changing files",
+    );
+    assert_eq!(answer["delivered"], true, "{answer}");
+    let sent = world.codex.0.lock().unwrap();
+    assert_eq!(sent.len(), 1);
+    assert!(sent[0].text.contains("Claude haha"));
+    assert!(!sent[0].text.contains("from Claude Code"));
+}
+
+#[test]
 fn list_sessions_shows_main_claude_and_codex_sessions_and_who_takes_a_message() {
     let mut world = World::on();
     let list = world.call(Some(("codex", CODEX)), "list_sessions", json!({}));

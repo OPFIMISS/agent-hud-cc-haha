@@ -79,6 +79,33 @@ const claudeSession = () =>
   startedBy === undefined || startedBy === "claudeCode"
     ? process.env.CLAUDE_CODE_SESSION_ID
     : undefined;
+const hahaCaller = () => {
+  if (startedBy !== "cc-haha") return undefined;
+  const hahaSession = process.env.CC_HAHA_SESSION_ID;
+  const hahaEndpoint = process.env.CC_HAHA_DESKTOP_SERVER_URL;
+  if (hahaSession && hahaEndpoint) {
+    try {
+      const url = new URL(hahaEndpoint);
+      if (
+        url.protocol === "http:" &&
+        url.hostname === "127.0.0.1" &&
+        !url.username &&
+        !url.password &&
+        /^[a-zA-Z0-9_-]{1,64}$/.test(hahaSession)
+      )
+        return {
+          client: "cc-haha",
+          sessionId: hahaSession,
+          turnId: null,
+          endpoint: url.origin,
+        };
+    } catch {
+      /* Invalid client environment must not supply an identity. */
+    }
+    return null;
+  }
+  return undefined;
+};
 export const caller = (meta: Record<string, unknown> | undefined) => {
   const turn = parseTurnMetadata(meta?.["x-codex-turn-metadata"]);
   const turnId = typeof turn?.turn_id === "string" ? turn.turn_id : null;
@@ -103,6 +130,8 @@ export const caller = (meta: Record<string, unknown> | undefined) => {
   const opencode = meta?.["ai.opencode/sessionID"];
   if (typeof opencode === "string" && opencode)
     return { client: "opencode", sessionId: opencode, turnId: null };
+  const haha = hahaCaller();
+  if (haha !== undefined) return haha;
   const session = claudeSession();
   if (session) return { client: "claude", sessionId: session, turnId: null };
   const genericCodex = firstString(meta, ["threadId", "thread_id"]);

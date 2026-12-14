@@ -202,7 +202,7 @@ pub(crate) fn valid_session_id(provider: Provider, value: &str) -> bool {
     match provider {
         Provider::Antigravity => valid_uuid(antigravity_cascade_id(value)),
         Provider::DeepSeek => deepseek::valid_session(value),
-        Provider::Claude | Provider::Codex => valid_uuid(value),
+        Provider::CcHaha | Provider::Claude | Provider::Codex => valid_uuid(value),
         Provider::Cursor
         | Provider::Trae
         | Provider::WorkBuddy

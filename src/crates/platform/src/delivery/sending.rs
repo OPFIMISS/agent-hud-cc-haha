@@ -145,6 +145,13 @@ impl LocalClients {
         };
         let way = way_of(&request, ours, &on);
         let sent = match request.provider {
+            Provider::CcHaha => cc_haha::deliver(
+                &request,
+                &receipt,
+                self.timeout,
+                &file,
+                self.gate(request.provider, &request.session_id),
+            ),
             Provider::Claude => match way {
                 Some(Ok(Means::Plugin)) => ClaudeChannel::new(self.paths.claude_channel.clone())
                     .leave(&request, now)
@@ -277,6 +284,11 @@ impl LocalClients {
                 let key = hook_session_key(provider, session_id)
                     .ok_or_else(|| Failure::InvalidInput("identity".into()))?;
                 self.hook_channel().cancel(&key, request_id)?
+            }
+            Provider::CcHaha => {
+                return Err(Failure::Unsupported(
+                    "Accepted Claude haha input cannot be withdrawn".into(),
+                ));
             }
             Provider::Codex | Provider::Antigravity => {
                 return Err(Failure::Unsupported("Accepted Codex input cannot be withdrawn; interrupt its exact current turn with a new request identity".into()));

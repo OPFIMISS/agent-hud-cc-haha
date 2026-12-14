@@ -5,6 +5,7 @@
 pub mod acp;
 mod antigravity;
 mod asked;
+pub mod cc_haha;
 mod choices;
 mod claude;
 mod codex;

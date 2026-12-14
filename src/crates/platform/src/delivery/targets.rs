@@ -74,6 +74,14 @@ impl LocalClients {
     fn implemented(&self) -> Vec<Capability> {
         vec![
             Capability {
+                provider: Provider::CcHaha,
+                supported: true,
+                operations: vec![Operation::Automatic, Operation::Enqueue],
+                plugin_preparation: false,
+                automatic_installation: false,
+                notice: "Claude haha local WebSocket; requires session registration and idle admission. No model changes or automatic retries after uncertain acceptance.".into(),
+            },
+            Capability {
                 provider: Provider::Claude,
                 supported: true,
                 operations: vec![Operation::Automatic],
@@ -164,6 +172,7 @@ impl LocalClients {
                 );
                 let reachable = match target.provider {
                     _ if closed.is_some() => Some(false),
+                    Provider::CcHaha => Some(cc_haha::registered(&target.session_id)),
                     Provider::Claude => Some(loaded.contains(&target.session_id)),
                     Provider::DeepSeek => {
                         Some(harness.contains(deepseek::bare(&target.session_id)))
@@ -188,6 +197,7 @@ impl LocalClients {
                     _ => Some(false),
                 };
                 let notice: Cow<'static, str> = match target.provider {
+                    Provider::CcHaha => Cow::Borrowed("Requires a registered Claude haha session; idle admission is checked at submission"),
                     _ if closed.is_some() => Cow::Owned(
                         closed
                             .map(|rule| closed_notice(self.access, rule))

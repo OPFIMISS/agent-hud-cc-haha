@@ -60,6 +60,7 @@ pub fn antigravity_started(language: Language) -> String {
 /// How a client is named in a reason.
 pub fn client_name(client: &str) -> &'static str {
     match client {
+        "cc-haha" => "Claude haha",
         "cursor" => "Cursor",
         "trae" => "TRAE",
         "trae-cn" => "TRAE CN",

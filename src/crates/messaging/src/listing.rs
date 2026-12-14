@@ -164,6 +164,8 @@ impl Messaging {
             return (json!(false), agent_hud_core::l10n::tr_in(language, why));
         }
         match client {
+            "cc-haha" => (json!(agent_hud_platform::delivery::cc_haha::registered(id)),
+                "Claude haha: call a HUD message tool in this session after opening it; delivery requires an idle local session".into()),
             "claude" if !self.preferences.claude => (json!(false), CLAUDE_MESSAGES_OFF.into()),
             "claude" if loaded.contains(id) => (json!(true), words::claude_ready(language)),
             "claude" => (json!(false), words::claude_not_loaded(language)),

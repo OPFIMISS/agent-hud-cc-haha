@@ -228,7 +228,8 @@ impl SessionStarts {
                 self.start_over_kap(&kap, &folder, &request)
             }
             provider if provider.over_acp() => self.start_over_acp(&folder, &request),
-            Provider::Cursor
+            Provider::CcHaha
+            | Provider::Cursor
             | Provider::Trae
             | Provider::WorkBuddy
             | Provider::ZCode

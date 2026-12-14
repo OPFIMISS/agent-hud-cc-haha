@@ -26,6 +26,7 @@ pub use steer::*;
 
 fn client(client: &str) -> &'static str {
     match client {
+        "cc-haha" => "Claude haha",
         "claude" => "Claude Code",
         "antigravity" => "Antigravity",
         "deepseek" => "DeepSeek Harness",
@@ -57,8 +58,8 @@ fn started(which: &str) -> &'static str {
 fn reply_tool(language: Language, client: &str) -> String {
     let name = match client {
         // Their logs show the Claude Code naming for Agent HUD's tools.
-        "claude" | "deepseek" | "kimi" | "qoder" | "qoder-cn" | "qoder-work" | "workbuddy"
-        | "codebuddy" | "zcode" => "mcp__agent-hud__send_message",
+        "cc-haha" | "claude" | "deepseek" | "kimi" | "qoder" | "qoder-cn" | "qoder-work"
+        | "workbuddy" | "codebuddy" | "zcode" => "mcp__agent-hud__send_message",
         "codex" => "mcp__agent_hud__send_message",
         _ => return tr_in(language, "agent-hud's send_message tool"),
     };

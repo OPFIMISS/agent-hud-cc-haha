@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Hash, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum Provider {
+    #[serde(rename = "cc-haha")]
+    CcHaha,
     Claude,
     Codex,
     Antigravity,
@@ -22,6 +24,7 @@ pub enum Provider {
 impl Provider {
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::CcHaha => "cc-haha",
             Self::Claude => "claude",
             Self::Codex => "codex",
             Self::Antigravity => "antigravity",
@@ -43,6 +46,7 @@ impl Provider {
     }
     pub fn parse(raw: &str) -> Option<Self> {
         match raw.trim() {
+            "cc-haha" => Some(Self::CcHaha),
             "claude" => Some(Self::Claude),
             "codex" => Some(Self::Codex),
             "antigravity" => Some(Self::Antigravity),
@@ -59,7 +63,7 @@ impl Provider {
         }
     }
     /// Every client, in the order clients are offered.
-    pub const ALL: [Provider; 12] = [
+    pub const ALL: [Provider; 13] = [
         Self::Claude,
         Self::Codex,
         Self::Antigravity,
@@ -72,6 +76,7 @@ impl Provider {
         Self::Kimi,
         Self::Pi,
         Self::OpenCode,
+        Self::CcHaha,
     ];
     /// What the client can do with Agent HUD's messages. Where its clients
     /// differ it is the command line's row, and whoever asks for a session
@@ -320,6 +325,7 @@ mod tests {
     fn every_client_is_listed_once_by_its_own_name() {
         // A client added to `Provider` and not to `ALL` stops this compiling.
         let position = |provider| match provider {
+            CcHaha => 12,
             Claude => 0,
             Codex => 1,
             Antigravity => 2,
@@ -394,6 +400,7 @@ mod tests {
             // a steer's into the turn in progress.
             Claude => (Takes::Plugin, true, true, Starts::Agents),
             Codex => (Takes::App, false, false, Starts::Agents),
+            CcHaha => (Takes::App, false, false, Starts::Nobody),
             // Its language server takes a message into a turn in progress.
             Antigravity => (Takes::App, true, true, Starts::Agents),
             DeepSeek => (Takes::Plugin, true, true, Starts::Agents),

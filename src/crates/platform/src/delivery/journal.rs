@@ -101,6 +101,20 @@ impl LocalClients {
         file: &Path,
         now: SystemTime,
     ) -> Result<Receipt> {
+        if attempt.receipt.provider == Provider::CcHaha
+            && attempt.receipt.state == DeliveryState::Queued
+            && !cc_haha::waiting(&attempt.receipt.request_id)
+        {
+            if let Some(mut latest) = read_attempt(file)? {
+                if latest.receipt.state == DeliveryState::Queued {
+                    latest.receipt.state = DeliveryState::Failed;
+                    latest.receipt.reason = Some("Agent HUD restarted before this queued Claude haha message was delivered; nothing will be resent".into());
+                    latest.settled = true;
+                    write_attempt(file, &latest, false)?;
+                }
+                return Ok(latest.receipt);
+            }
+        }
         if !attempt.settled
             && attempt.receipt.provider.queues_in_channel()
             && open(&attempt.receipt)

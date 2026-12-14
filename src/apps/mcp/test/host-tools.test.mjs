@@ -95,6 +95,65 @@ const unnamed = ({ call, ...params }) => {
   return params;
 };
 
+test("Claude haha inherited variables do not identify other launchers", async () => {
+  const fake = engine("inherited-haha", [tool]);
+  for (const launcher of ["claudeCode", "", "codex"]) {
+    const client = await connect(fake.file, {
+      AGENTHUD_MCP_CLIENT: launcher,
+      CC_HAHA_SESSION_ID: "00000000-0000-4000-8000-000000000001",
+      CC_HAHA_DESKTOP_SERVER_URL: "http://127.0.0.1:7140",
+      CLAUDE_CODE_SESSION_ID: "ordinary-claude",
+    });
+    try {
+      await client.callTool({
+        name: "some_tool",
+        arguments: { text: "hello" },
+      });
+      const request = fake.requests().findLast((r) => r.method === "host_tool");
+      assert.notEqual(request.params.caller?.client, "cc-haha");
+      if (launcher === "claudeCode")
+        assert.equal(request.params.caller.sessionId, "ordinary-claude");
+    } finally {
+      await client.close();
+    }
+  }
+});
+
+test("Claude haha supplies its own session without borrowing Claude Code identity", async () => {
+  const fake = engine("cc-haha", [tool]);
+  const sessionId = "00000000-0000-4000-8000-000000000001";
+  const client = await connect(fake.file, {
+    AGENTHUD_MCP_CLIENT: "cc-haha",
+    CC_HAHA_SESSION_ID: sessionId,
+    CC_HAHA_DESKTOP_SERVER_URL: "http://127.0.0.1:7140",
+    CLAUDE_CODE_SESSION_ID: "must-not-be-used",
+  });
+  try {
+    await client.callTool({ name: "some_tool", arguments: { text: "hello" } });
+    const request = fake
+      .requests()
+      .find((request) => request.method === "host_tool");
+    assert.deepEqual(request.params.caller, {
+      client: "cc-haha",
+      sessionId,
+      turnId: null,
+      endpoint: "http://127.0.0.1:7140",
+    });
+    await client.callTool({
+      name: "some_tool",
+      arguments: { text: "codex" },
+      _meta: { "openai/threadId": "explicit-codex-thread" },
+    });
+    const codex = fake
+      .requests()
+      .filter((request) => request.method === "host_tool")
+      .at(-1);
+    assert.equal(codex.params.caller.client, "codex");
+  } finally {
+    await client.close();
+  }
+});
+
 test("host tools are listed with their schema and hand the Codex caller from the call", async () => {
   const fake = engine("codex", [tool, reader]);
   const client = await connect(fake.file);

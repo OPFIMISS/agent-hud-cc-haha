@@ -19,6 +19,17 @@ pub(super) fn with_caller(
     mut params: Value,
     now: std::time::SystemTime,
 ) -> Value {
+    if params["caller"]["client"] == "cc-haha" {
+        if let (Some(session), Some(endpoint)) = (
+            params["caller"]["sessionId"].as_str(),
+            params["caller"]["endpoint"].as_str(),
+        ) {
+            agent_hud_runtime::delivery::cc_haha::register(session, endpoint);
+        }
+        if let Some(caller) = params["caller"].as_object_mut() {
+            caller.remove("endpoint");
+        }
+    }
     let parent = params
         .as_object_mut()
         .and_then(|params| params.remove("parent"))

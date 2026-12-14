@@ -249,7 +249,8 @@ impl SessionStarts {
             Provider::Claude => self.config.claude(),
             Provider::Codex => self.config.codex(),
             Provider::Antigravity => self.config.antigravity_executable.clone(),
-            Provider::DeepSeek
+            Provider::CcHaha
+            | Provider::DeepSeek
             | Provider::Cursor
             | Provider::Trae
             | Provider::WorkBuddy
@@ -308,7 +309,8 @@ pub(crate) fn desktop_in(entries: &[PathBuf], provider: Provider) -> bool {
             &["DeepSeek Harness.app"],
             &["DeepSeek Harness.exe", "DSH NEXT.exe"],
         ),
-        Provider::Cursor
+        Provider::CcHaha
+        | Provider::Cursor
         | Provider::Trae
         | Provider::WorkBuddy
         | Provider::ZCode
