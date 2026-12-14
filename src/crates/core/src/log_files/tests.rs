@@ -81,6 +81,23 @@ fn claude_lists_sessions_and_subagents_but_not_workflow_journals() {
     ));
 }
 
+#[test]
+fn cc_haha_shared_root_is_counted_once_and_snapshots_are_not_sessions() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("projects");
+    let session = root.join("p/a13ae0b7-3ba4-4e35-af3f-80f8fb300c67");
+    fs::create_dir_all(&session).unwrap();
+    let transcript = session.with_extension("jsonl");
+    fs::write(&transcript, "{}\n").unwrap();
+    fs::write(session.join("prompt-snapshots.jsonl"), "{}\n").unwrap();
+    let roots = vec![(root.clone(), "claude"), (root, "cc-haha")];
+    let mut files = LogFiles::default();
+    files.refresh(&roots, &[]);
+    assert_eq!(files.files.len(), 1);
+    assert_eq!(files.files[&transcript].source, "cc-haha");
+    assert!(!accepts(&session.join("prompt-snapshots.jsonl"), &roots));
+}
+
 /// A reader opening a database leaves an empty write-ahead log beside it:
 /// that is no change to the database, so the next read does not start over.
 /// A write-ahead log with writes in it is one.

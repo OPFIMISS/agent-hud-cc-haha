@@ -41,6 +41,7 @@ pub(crate) fn accepts_source(path: &Path, source: &str) -> bool {
         // every client that writes Claude Code's lines.
         source if agent_hud_agents::transcript::claude_lines(source) => {
             name.ends_with(".jsonl")
+                && name != "prompt-snapshots.jsonl"
                 && (name.starts_with("agent-")
                     || !path.components().any(|p| p.as_os_str() == "subagents"))
         }

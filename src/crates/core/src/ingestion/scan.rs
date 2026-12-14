@@ -186,14 +186,17 @@ impl AgentHudCore {
             let modified = metadata.modified;
             let original = self.logs.get(&path).cloned();
             let reset = original.as_ref().is_none_or(|log| {
-                log.parser_version != PARSER_VERSION
+                log.source != source
+                    || log.parser_version != PARSER_VERSION
                     || metadata.length < log.length
                     || (metadata.length == log.length && modified != log.modified)
             });
             let mut log = if reset {
                 let mut draft = Log::new(path.clone(), source);
                 if let Some(previous) = original.as_ref().filter(|previous| {
-                    previous.length == metadata.length && previous.modified == modified
+                    previous.source == source
+                        && previous.length == metadata.length
+                        && previous.modified == modified
                 }) {
                     draft.meter_target_at = metering::date_ms(&previous.updated);
                     if previous.parser_version != PARSER_VERSION {
@@ -383,6 +386,15 @@ impl AgentHudCore {
                     payload_bytes = payload.len();
                     let transaction = database.transaction().map_err(|e| e.to_string())?;
                     let path_str = path.to_string_lossy();
+                    if original
+                        .as_ref()
+                        .is_some_and(|previous| previous.source != source)
+                    {
+                        transaction.execute(
+                            "DELETE FROM session_mapping WHERE canonical_path=?1 AND source<>?2",
+                            rusqlite::params![path_str.as_ref(), source],
+                        ).map_err(|e| e.to_string())?;
+                    }
                     let mut removed = if reset && !carried_before {
                         metering::reset(&transaction, &path_str).map_err(|e| e.to_string())?
                     } else {
@@ -485,6 +497,14 @@ impl AgentHudCore {
             log.meter_marks.clear();
             if whole {
                 self.reads.pending.remove(&path);
+            }
+            if original
+                .as_ref()
+                .is_some_and(|previous| previous.source != source)
+            {
+                self.session_map.retain(|(mapped_source, _), mapped_path| {
+                    mapped_path != &path || mapped_source == source
+                });
             }
             if should_map
                 && self

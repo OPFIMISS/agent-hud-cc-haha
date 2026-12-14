@@ -8,6 +8,7 @@ fn stamp_with_archive_len(
     metadata: &fs::Metadata,
     archive_len: Option<u64>,
 ) -> FileStamp {
+    let source = agent_hud_agents::cc_haha::source_for(path, source);
     let related = if source == "grok-bot" {
         path.parent()
             .map(|dir| crate::grok_cache::path(dir, crate::grok_cache::ACCOUNT_KEY))

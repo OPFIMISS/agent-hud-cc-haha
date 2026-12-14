@@ -117,6 +117,7 @@ pub(crate) fn route_claude_calls(
 pub(crate) fn needs_read(log: Option<&LogHead>, file: &FileStamp) -> bool {
     log.is_none_or(|log| {
         log.gone
+            || log.source != file.source
             || log.parser_version != PARSER_VERSION
             || log.reader_version != source_db::reader_version(&log.path, &log.source)
             || log.modified != file.modified

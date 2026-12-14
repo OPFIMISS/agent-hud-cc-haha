@@ -41,6 +41,7 @@ export const ORIGINAL_ARTWORK_FILES = {
 type OriginalVendor = keyof typeof ORIGINAL_ARTWORK_FILES;
 const vendors: Readonly<Record<string, OriginalVendor>> = {
   claude: "Claude",
+  "cc-haha": "Claude",
   openai: "ChatGPT",
   antigravity: "Antigravity",
   deepseek: "DeepSeek",
@@ -119,6 +120,7 @@ const unmarked: Readonly<Record<string, string>> = {
 };
 export function agentVendorName(source: string): string {
   const key = agentArtworkKey(source);
+  if (key === "cc-haha") return "Claude haha";
   return key === "openai"
     ? "OpenAI"
     : (vendors[key] ?? unmarked[key] ?? source);

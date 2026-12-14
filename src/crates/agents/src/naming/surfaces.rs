@@ -116,6 +116,11 @@ pub fn client_category(agent: &str, client: &str) -> (Category, Option<String>) 
     match (agent, client) {
         (_, "agent-hud" | "agent_hud") => fixed(Category::Desktop, AGENT_HUD),
         ("claude", "cli") => (Category::Cli, None),
+        ("cc-haha", "claude-desktop" | "claude-desktop-team-worker") => {
+            fixed(Category::Desktop, "cc-haha")
+        }
+        ("cc-haha", "cli") => (Category::Cli, Some("cc-haha".into())),
+        ("cc-haha", sdk) if sdk.starts_with("sdk-") => fixed(Category::Sdk, "cc-haha"),
         ("claude", "claude-desktop" | "claude-desktop-3p") => fixed(Category::Desktop, "claude"),
         ("claude", "local-agent") => fixed(Category::Desktop, "cowork"),
         ("claude", "claude-vscode") => fixed(Category::Ide, "vscode"),

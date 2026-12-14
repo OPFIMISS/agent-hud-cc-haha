@@ -49,6 +49,7 @@ pub struct Agent {
 /// Every client, in the order Settings and the statistics list them.
 pub static ALL: &[&Agent] = &[
     &claude::AGENT,
+    &crate::cc_haha::AGENT,
     &codex::AGENT,
     &deepseek::AGENT,
     &antigravity::AGENT,

@@ -42,6 +42,7 @@ pub use way::{Asks, Can, Means, Switch, Way, POSIX, SWITCHES};
 /// agent not listed yet still goes by the tables it had before.
 pub static ALL: &[&Brand] = &[
     &crate::claude::brand::BRAND,
+    &crate::cc_haha::brand::BRAND,
     &crate::codex::brand::BRAND,
     &crate::antigravity::brand::BRAND,
     &crate::deepseek::brand::BRAND,

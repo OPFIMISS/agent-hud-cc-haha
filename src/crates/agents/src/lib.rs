@@ -50,6 +50,7 @@ pub mod alma;
 pub mod antigravity;
 pub mod ark;
 pub mod buddy;
+pub mod cc_haha;
 pub mod claude;
 pub mod cline;
 pub mod codex;
